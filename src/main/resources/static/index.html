@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CartNova | Online Shopping</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header>
+    <div class="navbar">
+
+        <a href="/" class="logo">CartNova <span>🛍️</span></a>
+
+        <input
+            type="search"
+            class="search-box"
+            placeholder="Search for products..."
+            id="search-box"
+            oninput="searchProducts(this.value)"
+            autocomplete="off"
+        >
+
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="#categories">Categories</a>
+            <a href="#products">Products</a>
+            <a href="/cart.html">Cart 🛒 (<span id="cart-count">0</span>)</a>
+        </nav>
+
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-tag">WELCOME TO CARTNOVA</span>
+            <h1>Discover Your Style.<br><span>Shop Your Favorites.</span></h1>
+            <p>Explore fashion, electronics and more. Everything you love, all in one place.</p>
+            <a href="#products" class="shop-btn">Shop Now →</a>
+        </div>
+    </section>
+
+    <section class="category-section" id="categories">
+        <h2 class="section-title">Shop by Category</h2>
+        <p class="section-subtitle">Find what you are looking for</p>
+
+        <div class="categories">
+            <a href="#products" class="category" onclick="searchProducts('Fashion', true)">
+                <span>👗</span>
+                <h3>Fashion</h3>
+                <p>Explore your style</p>
+            </a>
+
+            <a href="#products" class="category" onclick="searchProducts('Electronics', true)">
+                <span>🎧</span>
+                <h3>Electronics</h3>
+                <p>Upgrade your tech</p>
+            </a>
+
+            <a href="#products" class="category" onclick="searchProducts('Beauty', true)">
+                <span>💄</span>
+                <h3>Beauty</h3>
+                <p>Feel your best</p>
+            </a>
+
+            <a href="#products" class="category" onclick="searchProducts('Home', true)">
+                <span>🏠</span>
+                <h3>Home</h3>
+                <p>Make it comfortable</p>
+            </a>
+        </div>
+    </section>
+
+    <section class="product-section">
+        <h2 class="section-title" id="products">Featured Products</h2>
+        <p class="section-subtitle">Discover products you will love</p>
+
+        <div class="products" id="product-list">
+            <p>Loading products...</p>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-content">
+        <h2>CartNova 🛍️</h2>
+        <p>Your Shopping, Your Style.</p>
+        <p>© 2026 CartNova. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script src="/script.js"></script>
+
+</body>
+</html>

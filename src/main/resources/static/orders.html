@@ -1,0 +1,263 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CartNova | Order Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #222;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header h2 {
+            color: white;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header-actions a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .logout-form {
+            display: inline-block;
+            margin: 0;
+        }
+
+        .logout-btn {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            border: 2px solid white;
+            padding: 11px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .logout-btn:hover {
+            background: #b91c1c;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            color: #172554;
+            margin-bottom: 20px;
+        }
+
+        .summary {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .orders-box {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .order-card {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .order-card p {
+            margin: 10px 0;
+            color: #555;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .refresh-btn {
+            background: #172554;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                flex-wrap: wrap;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CartNova Admin</h2>
+
+    <div class="header-actions">
+        <a href="/admin.html">← Back to Admin</a>
+
+        <form class="logout-form" action="/logout" method="post">
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </div>
+</header>
+
+<div class="container">
+
+    <h1>Order Management</h1>
+
+    <div class="summary">
+        <h2>Total Orders: <span id="total-orders">0</span></h2>
+        <h2>Total Revenue: ₹<span id="total-revenue">0</span></h2>
+    </div>
+
+    <div class="orders-box">
+
+        <button class="refresh-btn" onclick="loadOrders()">
+            Refresh Orders
+        </button>
+
+        <div id="orders-list">
+            Loading orders...
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+async function loadOrders() {
+
+    const ordersList = document.getElementById("orders-list");
+
+    ordersList.innerHTML = "Loading orders...";
+
+    try {
+        const response = await fetch("/api/orders");
+
+        if (!response.ok) {
+            throw new Error("Unable to load orders");
+        }
+
+        const orders = await response.json();
+
+        document.getElementById("total-orders").textContent = orders.length;
+
+        const revenue = orders.reduce(
+            (total, order) => total + Number(order.totalAmount || 0),
+            0
+        );
+
+        document.getElementById("total-revenue").textContent = revenue.toFixed(2);
+
+        if (orders.length === 0) {
+            ordersList.innerHTML = `
+                <div class="empty">
+                    <h3>No Orders Found</h3>
+                    <p>Customer orders will appear here.</p>
+                </div>
+            `;
+            return;
+        }
+
+        ordersList.innerHTML = orders.map(order => `
+            <div class="order-card">
+                <h3>Order #${escapeHTML(order.orderNumber)}</h3>
+                <p><b>Customer:</b> ${escapeHTML(order.customerName)}</p>
+                <p><b>Email:</b> ${escapeHTML(order.email)}</p>
+                <p><b>Phone:</b> ${escapeHTML(order.phone)}</p>
+                <p><b>Address:</b> ${escapeHTML(order.address)},
+                ${escapeHTML(order.city)} - ${escapeHTML(order.pincode)}</p>
+                <p><b>Order Amount:</b> ₹${Number(order.totalAmount || 0).toFixed(2)}</p>
+                <p><b>Order Date:</b> ${escapeHTML(order.orderDate)}</p>
+                <p><b>Status:</b>
+                    <span class="status">${escapeHTML(order.status)}</span>
+                </p>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        ordersList.innerHTML = `
+            <div class="empty">
+                <h3>Unable to load orders</h3>
+                <p>Please check whether the backend is running.</p>
+            </div>
+        `;
+
+        console.error(error);
+    }
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+loadOrders();
+</script>
+
+</body>
+</html>
+```

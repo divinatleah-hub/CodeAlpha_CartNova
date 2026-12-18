@@ -1,0 +1,414 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CartNova | Admin Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #222;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            color: white;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-actions a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .logout-form {
+            display: inline-block;
+            margin: 0;
+        }
+
+        .logout-btn {
+            background: #dc2626;
+            color: white;
+            border: 2px solid white;
+            padding: 11px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .logout-btn:hover {
+            background: #b91c1c;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .stats {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .stats h2 {
+            color: #172554;
+        }
+
+        .form-box, .products-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        h2 {
+            margin-bottom: 18px;
+            color: #172554;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .form-buttons {
+            margin-top: 18px;
+        }
+
+        button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            background: #172554;
+            margin: 5px 3px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .edit-btn {
+            background: #2563eb;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        .clear-btn {
+            background: #64748b;
+        }
+
+        .product {
+            border: 1px solid #ddd;
+            padding: 17px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .product h3 {
+            margin-bottom: 8px;
+        }
+
+        .product p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        #message {
+            margin: 12px 0;
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CartNova Admin</h2>
+
+    <div class="header-actions">
+        <a href="/">← Back to Website</a>
+
+        <form class="logout-form" action="/logout" method="post">
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Admin Dashboard</h1>
+        <p>Manage your CartNova products here.</p>
+    </div>
+
+    <div class="stats">
+        <h2>Total Products: <span id="total-products">0</span></h2>
+    </div>
+
+    <div class="form-box">
+        <h2 id="form-heading">Add New Product</h2>
+
+        <form id="product-form">
+            <input type="hidden" id="product-id">
+
+            <div class="form-grid">
+                <input type="text" id="name" placeholder="Product Name" required>
+
+                <input type="text" id="category" placeholder="Category" required>
+
+                <input type="text" id="description" placeholder="Description" required>
+
+                <input type="number" id="price" placeholder="Price" min="1" required>
+
+                <input type="text" id="imageUrl" placeholder="Image URL" required>
+
+                <input type="number" id="stock" placeholder="Stock Quantity" min="0" required>
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" id="save-btn">Add Product</button>
+                <button type="button" class="clear-btn" onclick="resetForm()">Clear</button>
+            </div>
+        </form>
+
+        <p id="message"></p>
+    </div>
+
+    <div class="products-box">
+        <h2>All Products</h2>
+        <div id="products-list">Loading products...</div>
+    </div>
+
+</div>
+
+<script>
+const API = "/api/products";
+
+async function loadProducts() {
+    try {
+        const response = await fetch(API);
+
+        if (!response.ok) {
+            throw new Error("Unable to load products");
+        }
+
+        const products = await response.json();
+
+        document.getElementById("total-products").textContent = products.length;
+
+        const list = document.getElementById("products-list");
+
+        if (products.length === 0) {
+            list.innerHTML = "<p>No products available.</p>";
+            return;
+        }
+
+        list.innerHTML = products.map(product => `
+            <div class="product">
+                <div>
+                    <h3>${escapeHTML(product.name)}</h3>
+                    <p>Category: ${escapeHTML(product.category)}</p>
+                    <p>Price: ₹${product.price}</p>
+                    <p>Stock: ${product.stock}</p>
+                </div>
+
+                <div>
+                    <button class="edit-btn" onclick="editProduct(${product.id})">Edit</button>
+                    <button class="delete-btn" onclick="deleteProduct(${product.id})">Delete</button>
+                </div>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        document.getElementById("products-list").textContent =
+            "Error loading products. Please check backend.";
+    }
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+document.getElementById("product-form").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = document.getElementById("product-id").value;
+
+    const product = {
+        name: document.getElementById("name").value,
+        category: document.getElementById("category").value,
+        description: document.getElementById("description").value,
+        price: Number(document.getElementById("price").value),
+        imageUrl: document.getElementById("imageUrl").value,
+        stock: Number(document.getElementById("stock").value)
+    };
+
+    try {
+        const response = await fetch(id ? `${API}/${id}` : API, {
+            method: id ? "PUT" : "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(product)
+        });
+
+        if (!response.ok) {
+            throw new Error("Save failed");
+        }
+
+        showMessage(
+            id ? "Product updated successfully!" : "Product added successfully!",
+            true
+        );
+
+        resetForm();
+        loadProducts();
+
+    } catch (error) {
+        showMessage("Unable to save product. Check backend API.", false);
+    }
+});
+
+async function editProduct(id) {
+    try {
+        const response = await fetch(`${API}/${id}`);
+
+        if (!response.ok) {
+            throw new Error("Product not found");
+        }
+
+        const product = await response.json();
+
+        document.getElementById("product-id").value = product.id;
+        document.getElementById("name").value = product.name;
+        document.getElementById("category").value = product.category;
+        document.getElementById("description").value = product.description;
+        document.getElementById("price").value = product.price;
+        document.getElementById("imageUrl").value = product.imageUrl;
+        document.getElementById("stock").value = product.stock;
+
+        document.getElementById("form-heading").textContent = "Edit Product";
+        document.getElementById("save-btn").textContent = "Update Product";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+    } catch (error) {
+        alert("Unable to load product details.");
+    }
+}
+
+async function deleteProduct(id) {
+    if (!confirm("Are you sure you want to delete this product?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API}/${id}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error("Delete failed");
+        }
+
+        showMessage("Product deleted successfully!", true);
+        loadProducts();
+
+    } catch (error) {
+        showMessage("Unable to delete product.", false);
+    }
+}
+
+function resetForm() {
+    document.getElementById("product-form").reset();
+    document.getElementById("product-id").value = "";
+    document.getElementById("form-heading").textContent = "Add New Product";
+    document.getElementById("save-btn").textContent = "Add Product";
+}
+
+function showMessage(message, success) {
+    const element = document.getElementById("message");
+    element.textContent = message;
+    element.style.color = success ? "green" : "red";
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>
+```
